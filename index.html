@@ -34,21 +34,10 @@
             position: relative;
         }
 
-        .square-light {
-            background-color: #e2e8f0;
-        }
-
-        .square-dark {
-            background-color: #475569;
-        }
-
-        .square-selected {
-            background-color: #fde047 !important;
-        }
-
-        .square-last-move {
-            background-color: rgba(250, 204, 21, 0.45) !important;
-        }
+        .square-light { background-color: #e2e8f0; }
+        .square-dark { background-color: #475569; }
+        .square-selected { background-color: #fde047 !important; }
+        .square-last-move { background-color: rgba(250, 204, 21, 0.45) !important; }
 
         .square-check {
             background: radial-gradient(circle, #ef4444 20%, #b91c1c 100%) !important;
@@ -86,17 +75,9 @@
             z-index: 10;
         }
 
-        .piece:hover {
-            transform: scale(1.08);
-        }
-
-        .spectator-mode .piece {
-            cursor: default;
-        }
-
-        .spectator-mode .piece:hover {
-            transform: none;
-        }
+        .piece:hover { transform: scale(1.08); }
+        .spectator-mode .piece { cursor: default; }
+        .spectator-mode .piece:hover { transform: none; }
 
         @keyframes clock-urgent {
             0%, 100% {
@@ -121,40 +102,46 @@
             100% { transform: translateY(-60px) scale(0.8); opacity: 0; }
         }
 
-        .reaction-bubble {
-            animation: floatUp 2.5s ease-out forwards;
-        }
+        .reaction-bubble { animation: floatUp 2.5s ease-out forwards; }
 
-        ::-webkit-scrollbar {
-            width: 6px;
-            height: 6px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #1e293b;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #475569;
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #64748b;
-        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #1e293b; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
     </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-start sm:justify-center p-2 sm:p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
 
     <!-- Top Global Bar -->
-    <div class="w-full max-w-6xl flex justify-between items-center mb-3 px-1">
+    <div class="w-full max-w-6xl flex flex-wrap justify-between items-center gap-2 mb-3 px-1">
         <div class="flex items-center gap-2 text-slate-200 font-bold text-sm sm:text-base">
             <i class="fa-solid fa-chess-knight text-emerald-400 text-lg"></i>
             <span data-i18n="appTitle">Online Chess</span>
         </div>
-        <div class="flex items-center gap-2">
+
+        <div class="flex items-center gap-2 flex-wrap">
+            <!-- Account / Profile Pill -->
+            <div id="header-account-area" class="flex items-center gap-2">
+                <button id="open-profile-btn" type="button" class="hidden items-center gap-2 px-2.5 py-1 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs text-slate-200 transition">
+                    <img id="header-avatar-img" src="" alt="Avatar" class="w-5 h-5 rounded-full object-cover bg-slate-700">
+                    <span id="header-flag" class="text-sm">🌐</span>
+                    <span id="header-name-text" class="font-semibold max-w-[90px] truncate">Player</span>
+                    <span id="header-rank-badge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-mono text-[10px] font-bold">D-1 · 700</span>
+                </button>
+                <button id="google-signin-btn" type="button" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-900 rounded-lg text-xs font-bold shadow transition flex items-center gap-1.5">
+                    <i class="fa-brands fa-google text-rose-500"></i>
+                    <span data-i18n="googleSignInBtn">Sign in with Google</span>
+                </button>
+                <button id="google-signout-btn" type="button" class="hidden px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 rounded-lg text-xs font-semibold transition" data-i18n-title="signOutTitle" title="Sign out">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </div>
+
             <!-- Sound Toggle -->
             <button id="sound-toggle-btn" type="button" class="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-lg text-xs text-slate-300 transition flex items-center gap-1.5" data-i18n-title="soundTitle" title="Toggle Sound">
                 <i id="sound-icon" class="fa-solid fa-volume-high text-emerald-400"></i>
             </button>
+
             <!-- Language Toggle (EN default) -->
             <div class="flex items-center bg-slate-800 border border-slate-700 rounded-lg p-0.5 text-xs font-semibold">
                 <button id="lang-en-btn" type="button" class="px-2.5 py-1 rounded-md bg-emerald-600 text-white transition">EN</button>
@@ -169,44 +156,71 @@
     <!-- ========================================== -->
     <!-- LOBBY SCREEN (Create / Join / Live List)   -->
     <!-- ========================================== -->
-    <div id="lobby-screen" class="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
+    <div id="lobby-screen" class="w-full max-w-6xl grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-6 items-start">
 
         <!-- Left Column: Create & Join / Spectate Room -->
         <div class="lg:col-span-5 bg-slate-800/90 backdrop-blur-md border border-slate-700 rounded-2xl p-5 sm:p-6 shadow-2xl">
-            <!-- Placeholder Setup Notice (Non-blocking) -->
+            <!-- Firebase Config Notice -->
             <div id="firebase-setup-notice" class="hidden mb-4 p-3 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs leading-relaxed">
                 <div class="font-bold flex items-center gap-1.5 mb-1 text-amber-300">
                     <i class="fa-solid fa-triangle-exclamation"></i>
                     <span data-i18n="setupNoticeTitle">Firebase Configuration Needed</span>
                 </div>
-                <p data-i18n="setupNoticeDesc">Paste your own Firebase Realtime Database config into FIREBASE_CONFIG near the top of the script to enable online multiplayer and live matches.</p>
+                <p data-i18n="setupNoticeDesc">Paste your Firebase config into FIREBASE_CONFIG in the script and enable Google & Anonymous sign-in in Firebase Authentication.</p>
             </div>
 
-            <div class="text-center mb-5">
-                <div class="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-emerald-600/20 text-emerald-400 mb-2.5 border border-emerald-500/30">
+            <!-- Google Sign-In Prompt Banner for Ranked / Profile -->
+            <div id="guest-rank-notice" class="mb-4 p-3 rounded-xl bg-indigo-500/15 border border-indigo-500/35 text-indigo-200 text-xs flex items-center justify-between gap-2">
+                <span data-i18n="guestRankHint">Sign in with Google to save your profile, avatar, and Ranked ratings (starts at D-1).</span>
+                <button id="banner-google-signin-btn" type="button" class="shrink-0 px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white font-semibold rounded-lg text-[11px] transition" data-i18n="googleShortBtn">
+                    Google Login
+                </button>
+            </div>
+
+            <div class="text-center mb-4">
+                <div class="inline-flex items-center justify-center w-11 h-11 rounded-2xl bg-emerald-600/20 text-emerald-400 mb-2 border border-emerald-500/30">
                     <i class="fa-solid fa-chess text-xl"></i>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white" data-i18n="lobbyHeading">Online Multiplayer Chess</h1>
-                <p class="text-slate-400 text-xs sm:text-sm mt-1" data-i18n="lobbySubtitle">Create a room, join by code, or watch live matches</p>
+                <p class="text-slate-400 text-xs sm:text-sm mt-0.5" data-i18n="lobbySubtitle">Play ranked matches by tier, casual games, or watch live</p>
             </div>
 
-            <!-- Player Display Name -->
-            <div class="mb-4">
-                <label for="player-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="yourNameLabel">Your Display Name</label>
-                <div class="relative">
-                    <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
-                        <i class="fa-solid fa-user"></i>
-                    </span>
+            <!-- Player Display Name & Country Quick Bar -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 mb-4">
+                <div class="sm:col-span-8">
+                    <label for="player-name" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1" data-i18n="yourNameLabel">Display Name</label>
                     <input type="text" id="player-name" maxlength="16" data-i18n-placeholder="namePlaceholder" placeholder="e.g. Grandmaster"
-                        class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition">
+                        class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-2 px-3 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition">
+                </div>
+                <div class="sm:col-span-4">
+                    <label for="lobby-country-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1" data-i18n="countryLabel">Country</label>
+                    <select id="lobby-country-select" class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-2 px-2 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500 transition cursor-pointer"></select>
                 </div>
             </div>
 
             <!-- Create Room Box -->
-            <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70 space-y-3.5 mb-4">
+            <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/70 space-y-3 mb-4">
+                <!-- Match Mode (Ranked vs Casual) -->
+                <div>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="matchModeLabel">Match Mode</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" data-mode="ranked" class="mode-choice-btn py-2 px-2.5 rounded-lg border border-amber-500 bg-amber-500/20 text-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-trophy text-amber-400"></i>
+                            <span data-i18n="rankedMode">Ranked</span>
+                        </button>
+                        <button type="button" data-mode="casual" class="mode-choice-btn py-2 px-2.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-regular fa-face-smile text-sky-400"></i>
+                            <span data-i18n="casualMode">Casual / Friend</span>
+                        </button>
+                    </div>
+                    <p id="mode-rule-hint" class="text-[11px] text-amber-300/90 mt-1.5" data-i18n="rankedRuleHint">
+                        Same major rank (A/B/C/D) only. Rating & stats are updated.
+                    </p>
+                </div>
+
                 <!-- Side Selection -->
                 <div>
-                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="selectSideLabel">Choose Your Side</label>
+                    <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="selectSideLabel">Choose Your Side</label>
                     <div class="grid grid-cols-3 gap-2">
                         <button type="button" data-color="w" class="color-choice-btn py-2 px-2 rounded-lg border border-emerald-500 bg-emerald-600/25 text-white text-xs font-medium flex flex-col items-center gap-1 transition">
                             <i class="fa-solid fa-chess-king text-base text-white"></i>
@@ -225,12 +239,12 @@
 
                 <!-- Time Control Selection -->
                 <div>
-                    <label for="time-control-select" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="timeControlLabel">Time Control</label>
+                    <label for="time-control-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="timeControlLabel">Time Control</label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-emerald-400">
                             <i class="fa-regular fa-clock"></i>
                         </span>
-                        <select id="time-control-select" class="w-full bg-slate-800 border border-slate-700 rounded-xl py-2.5 pl-9 pr-8 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500 transition appearance-none cursor-pointer">
+                        <select id="time-control-select" class="w-full bg-slate-800 border border-slate-700 rounded-xl py-2 pl-9 pr-8 text-xs sm:text-sm text-white focus:outline-none focus:border-emerald-500 transition appearance-none cursor-pointer">
                             <option value="60|0" data-i18n="tcBullet1">Bullet: 1 min (1+0)</option>
                             <option value="120|1" data-i18n="tcBullet2">Bullet: 2 min + 1s (2+1)</option>
                             <option value="180|0" data-i18n="tcBlitz3">Blitz: 3 min (3+0)</option>
@@ -247,7 +261,7 @@
                 </div>
 
                 <!-- Public Match Toggle -->
-                <label class="flex items-center justify-between gap-3 pt-1 cursor-pointer select-none">
+                <label class="flex items-center justify-between gap-3 pt-0.5 cursor-pointer select-none">
                     <span class="text-xs font-medium text-slate-200 flex items-center gap-2">
                         <i class="fa-solid fa-tower-broadcast text-emerald-400"></i>
                         <span data-i18n="publicMatchLabel">Public Match (Show in Live Lobby)</span>
@@ -262,7 +276,7 @@
             </div>
 
             <!-- Divider -->
-            <div class="relative flex py-1 items-center mb-4">
+            <div class="relative flex py-1 items-center mb-3">
                 <div class="flex-grow border-t border-slate-700"></div>
                 <span class="flex-shrink mx-3 text-slate-500 text-xs uppercase font-semibold" data-i18n="orDivider">OR</span>
                 <div class="flex-grow border-t border-slate-700"></div>
@@ -270,10 +284,10 @@
 
             <!-- Join / Spectate by Code -->
             <div>
-                <label for="room-code-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="joinRoomLabel">Join or Spectate with Room Code</label>
+                <label for="room-code-input" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1.5" data-i18n="joinRoomLabel">Join or Spectate with Room Code</label>
                 <div class="flex gap-2 mb-2">
                     <input type="text" id="room-code-input" maxlength="6" data-i18n-placeholder="codePlaceholder" placeholder="6-DIGIT CODE"
-                        class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-2.5 px-3 text-center text-base font-mono tracking-widest uppercase text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+                        class="w-full bg-slate-900/80 border border-slate-700 rounded-xl py-2.5 px-3 text-center text-base font-mono tracking-widest uppercase text-white placeholder-slate-600 focus:outline-none focus:border-indigo-500 transition">
                     <button id="join-room-btn" type="button" class="px-4 py-2.5 bg-indigo-600 hover:bg-indigo-500 active:bg-indigo-700 text-white font-semibold text-sm rounded-xl shadow-lg shadow-indigo-600/25 transition whitespace-nowrap flex items-center gap-1.5">
                         <span data-i18n="joinBtn">Join</span>
                         <i class="fa-solid fa-arrow-right text-xs"></i>
@@ -285,9 +299,9 @@
                 </button>
             </div>
 
-            <!-- Connection / User ID -->
+            <!-- User ID Footer -->
             <div class="mt-4 pt-3 border-t border-slate-700/60 text-center">
-                <p class="text-[11px] text-slate-500 font-mono truncate">ID: <span id="user-id-display">Authenticating...</span></p>
+                <p class="text-[11px] text-slate-500 font-mono truncate">ID: <span id="user-id-display">Connecting...</span></p>
             </div>
         </div>
 
@@ -306,7 +320,7 @@
                 </span>
             </div>
 
-            <div id="public-matches-list" class="space-y-3 max-h-[540px] overflow-y-auto pr-1">
+            <div id="public-matches-list" class="space-y-3 max-h-[580px] overflow-y-auto pr-1">
                 <div class="text-center py-12 px-4 rounded-xl bg-slate-900/50 border border-dashed border-slate-700 text-slate-400 text-xs sm:text-sm" data-i18n="noPublicMatches">
                     No public matches right now. Create a public room to get started!
                 </div>
@@ -324,22 +338,25 @@
 
             <!-- Room Header Bar -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-800/90 border border-slate-700 rounded-xl px-3.5 py-2 shadow-md">
-                <div class="flex items-center gap-2 flex-wrap">
+                <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
                     <span class="text-xs text-slate-400" data-i18n="roomLabel">Room:</span>
-                    <button id="copy-room-btn" type="button" class="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-700 border border-slate-600 px-2.5 py-1 rounded-lg font-mono font-bold text-emerald-400 text-xs sm:text-sm transition">
+                    <button id="copy-room-btn" type="button" class="flex items-center gap-1.5 bg-slate-900 hover:bg-slate-700 border border-slate-600 px-2 py-1 rounded-lg font-mono font-bold text-emerald-400 text-xs sm:text-sm transition">
                         <span id="display-room-code">------</span>
                         <i class="fa-regular fa-copy text-xs text-slate-400"></i>
                     </button>
+                    <span id="room-mode-badge" class="text-[10px] px-2 py-0.5 rounded-md font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                        RANKED
+                    </span>
+                    <span id="room-tier-badge" class="text-[10px] px-2 py-0.5 rounded-md font-mono font-bold bg-slate-900 text-slate-200 border border-slate-700">
+                        Tier D
+                    </span>
                     <span id="room-tc-badge" class="text-[11px] bg-slate-900/90 border border-slate-700 text-slate-300 px-2 py-0.5 rounded-md font-mono">
                         5+0
                     </span>
-                    <span id="room-visibility-badge" class="text-[10px] px-2 py-0.5 rounded-md font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                        Public
-                    </span>
                 </div>
 
-                <div class="flex items-center gap-2">
-                    <div id="spectator-info-pill" class="flex items-center gap-1.5 bg-indigo-950/80 border border-indigo-500/40 text-indigo-300 px-2.5 py-1 rounded-lg text-xs font-medium">
+                <div class="flex items-center gap-1.5 sm:gap-2">
+                    <div id="spectator-info-pill" class="flex items-center gap-1 bg-indigo-950/80 border border-indigo-500/40 text-indigo-300 px-2 py-1 rounded-lg text-xs font-medium">
                         <i class="fa-regular fa-eye"></i>
                         <span id="spectator-count">0</span>
                         <span id="my-spectator-tag" class="hidden ml-1 text-[10px] bg-indigo-600 text-white px-1.5 py-0.5 rounded font-bold" data-i18n="spectatingTag">Spectating</span>
@@ -357,12 +374,12 @@
             <!-- Opponent / Top Player Bar -->
             <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700 rounded-xl px-3.5 py-2 relative">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 shrink-0 rounded-lg bg-slate-700 flex items-center justify-center text-base border border-slate-600">
-                        <i class="fa-solid fa-user-secret text-slate-400"></i>
-                    </div>
+                    <img id="top-player-avatar" src="" alt="Top Avatar" class="w-9 h-9 shrink-0 rounded-lg object-cover bg-slate-700 border border-slate-600">
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span id="top-player-flag" class="text-sm">🌐</span>
                             <span id="top-player-name" class="font-bold text-xs sm:text-sm text-slate-200 truncate">Waiting...</span>
+                            <span id="top-player-rank" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 border border-slate-700 font-mono font-bold"></span>
                             <span id="top-player-badge" class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300 font-semibold">Black</span>
                         </div>
                         <div class="flex items-center gap-1.5 h-5 mt-0.5">
@@ -385,6 +402,7 @@
                 <div id="waiting-overlay" class="absolute inset-0 z-20 bg-slate-900/85 backdrop-blur-sm rounded-2xl flex flex-col items-center justify-center p-6 text-center">
                     <div class="w-11 h-11 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-4"></div>
                     <h3 class="text-lg font-bold text-white mb-1" data-i18n="waitingTitle">Waiting for opponent to join...</h3>
+                    <p id="waiting-tier-note" class="text-xs text-amber-300 mb-3"></p>
                     <p class="text-xs text-slate-400 mb-4" data-i18n="waitingDesc">Share this room code with your friend</p>
                     <div class="flex items-center gap-2 bg-slate-800 border border-slate-600 px-4 py-2.5 rounded-xl">
                         <span id="overlay-room-code" class="font-mono text-2xl font-bold tracking-widest text-emerald-400">------</span>
@@ -412,7 +430,8 @@
                             <i class="fa-solid fa-trophy"></i>
                         </div>
                         <h2 id="game-over-title" class="text-xl font-bold text-white mb-1">Checkmate!</h2>
-                        <p id="game-over-desc" class="text-sm text-slate-300 mb-5">White wins</p>
+                        <p id="game-over-desc" class="text-sm text-slate-300 mb-2">White wins</p>
+                        <p id="game-over-rating-delta" class="text-xs font-mono font-bold text-emerald-400 mb-4"></p>
                         <div class="flex flex-col gap-2">
                             <button id="rematch-btn" type="button" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold rounded-xl transition" data-i18n="rematchBtn">
                                 Play Again (Reset Board)
@@ -428,12 +447,12 @@
             <!-- Self / Bottom Player Bar -->
             <div class="flex items-center justify-between bg-slate-800/80 border border-slate-700 rounded-xl px-3.5 py-2 relative">
                 <div class="flex items-center gap-2.5 min-w-0">
-                    <div class="w-9 h-9 shrink-0 rounded-lg bg-emerald-600/25 border border-emerald-500/40 flex items-center justify-center text-base">
-                        <i class="fa-solid fa-user text-emerald-300"></i>
-                    </div>
+                    <img id="bottom-player-avatar" src="" alt="Bottom Avatar" class="w-9 h-9 shrink-0 rounded-lg object-cover bg-emerald-900/40 border border-emerald-500/40">
                     <div class="min-w-0">
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <span id="bottom-player-flag" class="text-sm">🌐</span>
                             <span id="bottom-player-name" class="font-bold text-xs sm:text-sm text-white truncate">You</span>
+                            <span id="bottom-player-rank" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-900 text-amber-300 border border-slate-700 font-mono font-bold"></span>
                             <span id="bottom-player-badge" class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-900 font-bold">White</span>
                         </div>
                         <div class="flex items-center gap-1.5 h-5 mt-0.5">
@@ -512,6 +531,99 @@
         </div>
     </div>
 
+    <!-- ========================================== -->
+    <!-- PROFILE & STATS MODAL                      -->
+    <!-- ========================================== -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-600 rounded-2xl p-5 sm:p-6 max-w-lg w-full shadow-2xl my-auto max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-700">
+                <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-id-card text-emerald-400"></i>
+                    <span data-i18n="profileModalTitle">Player Profile & Stats</span>
+                </h3>
+                <button id="close-profile-btn" type="button" class="p-1.5 text-slate-400 hover:text-white rounded-lg transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Avatar + Edit Form -->
+            <div class="flex flex-col sm:flex-row items-center gap-4 mb-5">
+                <div class="relative shrink-0">
+                    <img id="profile-edit-avatar" src="" alt="Profile Avatar" class="w-20 h-20 rounded-2xl object-cover border-2 border-emerald-500/60 bg-slate-900">
+                    <label for="avatar-file-input" class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white flex items-center justify-center cursor-pointer shadow-lg transition" data-i18n-title="uploadAvatarTitle" title="Upload photo (128x128px)">
+                        <i class="fa-solid fa-camera text-xs"></i>
+                    </label>
+                    <input type="file" id="avatar-file-input" accept="image/*" class="hidden">
+                </div>
+
+                <div class="flex-1 w-full space-y-2.5">
+                    <div>
+                        <label for="profile-name-input" class="block text-[11px] font-semibold uppercase text-slate-400 mb-1" data-i18n="yourNameLabel">Display Name</label>
+                        <input type="text" id="profile-name-input" maxlength="16" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    </div>
+                    <div>
+                        <label for="profile-country-select" class="block text-[11px] font-semibold uppercase text-slate-400 mb-1" data-i18n="countryLabel">Country</label>
+                        <select id="profile-country-select" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500 cursor-pointer"></select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end mb-5">
+                <button id="save-profile-btn" type="button" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl shadow transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-check"></i>
+                    <span data-i18n="saveProfileBtn">Save Profile</span>
+                </button>
+            </div>
+
+            <!-- Rank & Rating Summary -->
+            <div class="grid grid-cols-3 gap-2.5 bg-slate-900/75 border border-slate-700/80 rounded-xl p-3.5 mb-4 text-center">
+                <div>
+                    <div class="text-[10px] uppercase text-slate-400 font-semibold" data-i18n="currentRankLabel">Rank</div>
+                    <div id="stat-rank-sub" class="text-base sm:text-lg font-extrabold text-amber-300 font-mono mt-0.5">D-1</div>
+                </div>
+                <div>
+                    <div class="text-[10px] uppercase text-slate-400 font-semibold" data-i18n="ratingLabel">Rating</div>
+                    <div id="stat-rating" class="text-base sm:text-lg font-extrabold text-white font-mono mt-0.5">700</div>
+                </div>
+                <div>
+                    <div class="text-[10px] uppercase text-slate-400 font-semibold" data-i18n="peakRatingLabel">Peak</div>
+                    <div id="stat-peak-rating" class="text-base sm:text-lg font-extrabold text-emerald-400 font-mono mt-0.5">700</div>
+                </div>
+            </div>
+
+            <!-- W/L/D & Streak Stats -->
+            <div class="grid grid-cols-4 gap-2 bg-slate-900/60 border border-slate-700/70 rounded-xl p-3 mb-5 text-center">
+                <div>
+                    <div class="text-[10px] text-slate-400" data-i18n="totalGamesLabel">Games</div>
+                    <div id="stat-total-games" class="text-sm font-bold text-white font-mono">0</div>
+                </div>
+                <div>
+                    <div class="text-[10px] text-slate-400" data-i18n="wldLabel">W / L / D</div>
+                    <div id="stat-wld" class="text-sm font-bold text-slate-200 font-mono">0/0/0</div>
+                </div>
+                <div>
+                    <div class="text-[10px] text-slate-400" data-i18n="winRateLabel">Win Rate</div>
+                    <div id="stat-win-rate" class="text-sm font-bold text-sky-300 font-mono">0%</div>
+                </div>
+                <div>
+                    <div class="text-[10px] text-slate-400" data-i18n="streakLabel">Streak (Best)</div>
+                    <div id="stat-streak" class="text-sm font-bold text-amber-300 font-mono">0 (0)</div>
+                </div>
+            </div>
+
+            <!-- Recent Match History -->
+            <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-2 flex items-center gap-1.5">
+                    <i class="fa-solid fa-clock-rotate-left text-indigo-400"></i>
+                    <span data-i18n="recentMatchesTitle">Recent Ranked Matches</span>
+                </h4>
+                <div id="profile-match-history" class="space-y-2 max-h-48 overflow-y-auto pr-1 text-xs">
+                    <div class="text-slate-500 text-center py-4 bg-slate-900/40 rounded-xl" data-i18n="noMatchHistory">No ranked matches recorded yet.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Custom Confirm Modal -->
     <div id="custom-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
         <div class="bg-slate-800 border border-slate-600 rounded-2xl p-6 max-w-sm w-full shadow-2xl">
@@ -529,15 +641,15 @@
         // 1. PASTE YOUR OWN FIREBASE CONFIGURATION HERE (GitHub Pages Ready)
         // =========================================================================
         const FIREBASE_CONFIG = {
-    apiKey: "AIzaSyAgR5Rdcc_Efr-Oe_mSLTaephRGgRXao2s",
-    authDomain: "online-multiplayer-chess-9871f.firebaseapp.com",
-    databaseURL: "https://online-multiplayer-chess-9871f-default-rtdb.asia-southeast1.firebasedatabase.app",
-    projectId: "online-multiplayer-chess-9871f",
-    storageBucket: "online-multiplayer-chess-9871f.firebasestorage.app",
-    messagingSenderId: "860096474192",
-    appId: "1:860096474192:web:836baa9bba0e082967b555",
-    measurementId: "G-S2973DBKYL"
-  };
+            apiKey: "AIzaSyAgR5Rdcc_Efr-Oe_mSLTaephRGgRXao2s",
+            authDomain: "online-multiplayer-chess-9871f.firebaseapp.com",
+            databaseURL: "https://online-multiplayer-chess-9871f-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "online-multiplayer-chess-9871f",
+            storageBucket: "online-multiplayer-chess-9871f.firebasestorage.app",
+            messagingSenderId: "860096474192",
+            appId: "1:860096474192:web:ed9ed91262c1672767b555",
+            measurementId: "G-Y3KZWTXVE3"
+        };
 
         function isFirebaseConfigured(cfg) {
             return Boolean(
@@ -550,7 +662,104 @@
         }
 
         // =========================================================================
-        // 2. Bilingual Translations (EN default, JA toggle)
+        // 2. Countries, Rating / Rank Engine (Starts D-1 at 700, 75pt/sub, 300pt/tier)
+        // =========================================================================
+        const COUNTRIES = [
+            { code: "UN", flag: "🌐", en: "International", ja: "国際 / 未設定" },
+            { code: "JP", flag: "🇯🇵", en: "Japan", ja: "日本" },
+            { code: "TH", flag: "🇹🇭", en: "Thailand", ja: "タイ" },
+            { code: "US", flag: "🇺🇸", en: "United States", ja: "アメリカ" },
+            { code: "GB", flag: "🇬🇧", en: "United Kingdom", ja: "イギリス" },
+            { code: "KR", flag: "🇰🇷", en: "South Korea", ja: "韓国" },
+            { code: "TW", flag: "🇹🇼", en: "Taiwan", ja: "台湾" },
+            { code: "SG", flag: "🇸🇬", en: "Singapore", ja: "シンガポール" },
+            { code: "CN", flag: "🇨🇳", en: "China", ja: "中国" },
+            { code: "DE", flag: "🇩🇪", en: "Germany", ja: "ドイツ" },
+            { code: "FR", flag: "🇫🇷", en: "France", ja: "フランス" },
+            { code: "AU", flag: "🇦🇺", en: "Australia", ja: "オーストラリア" },
+            { code: "CA", flag: "🇨🇦", en: "Canada", ja: "カナダ" },
+            { code: "BR", flag: "🇧🇷", en: "Brazil", ja: "ブラジル" },
+            { code: "IN", flag: "🇮🇳", en: "India", ja: "インド" }
+        ];
+
+        const INITIAL_RATING = 700; // D-1 (700-774)
+
+        function getCountryInfo(code) {
+            return COUNTRIES.find(c => c.code === code) || COUNTRIES[0];
+        }
+
+        function getRankFromRating(rating) {
+            const r = Math.max(0, Number.isFinite(Number(rating)) ? Number(rating) : INITIAL_RATING);
+            if (r < 1000) {
+                const sub = Math.min(4, Math.max(1, Math.floor((r - 700) / 75) + 1));
+                return { major: 'D', sub, label: `D-${sub}`, rating: r };
+            }
+            if (r < 1300) {
+                const sub = Math.min(4, Math.max(1, Math.floor((r - 1000) / 75) + 1));
+                return { major: 'C', sub, label: `C-${sub}`, rating: r };
+            }
+            if (r < 1600) {
+                const sub = Math.min(4, Math.max(1, Math.floor((r - 1300) / 75) + 1));
+                return { major: 'B', sub, label: `B-${sub}`, rating: r };
+            }
+            // A tier: uncapped above 1600 (A-1: 1600-1674, A-2: 1675-1749, A-3: 1750-1824, A-4: 1825+)
+            const sub = Math.min(4, Math.max(1, Math.floor((r - 1600) / 75) + 1));
+            return { major: 'A', sub, label: `A-${sub}`, rating: r };
+        }
+
+        function calculateEloDelta(myRating, oppRating, score, ratedGamesCount) {
+            const kFactor = (ratedGamesCount || 0) < 5 ? 36 : 24;
+            const expected = 1 / (1 + Math.pow(10, (oppRating - myRating) / 400));
+            return Math.round(kFactor * (score - expected));
+        }
+
+        function createDefaultAvatarDataUrl(name = "P") {
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#1e293b';
+            ctx.fillRect(0, 0, 128, 128);
+            ctx.fillStyle = '#10b981';
+            ctx.beginPath();
+            ctx.arc(64, 64, 54, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 54px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText((name.trim()[0] || 'P').toUpperCase(), 64, 67);
+            return canvas.toDataURL('image/jpeg', 0.8);
+        }
+
+        function resizeImageTo128Square(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = 128;
+                        canvas.height = 128;
+                        const ctx = canvas.getContext('2d');
+
+                        const minSide = Math.min(img.width, img.height);
+                        const sx = Math.floor((img.width - minSide) / 2);
+                        const sy = Math.floor((img.height - minSide) / 2);
+
+                        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 128, 128);
+                        resolve(canvas.toDataURL('image/jpeg', 0.78));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // =========================================================================
+        // 3. Bilingual Translations (EN default, JA toggle)
         // =========================================================================
         let currentLang = 'en';
 
@@ -558,12 +767,22 @@
             en: {
                 appTitle: "Online Chess",
                 soundTitle: "Toggle Sound",
+                signOutTitle: "Sign out",
+                googleSignInBtn: "Sign in with Google",
+                googleShortBtn: "Google Login",
+                guestRankHint: "Sign in with Google to save your profile, avatar, and Ranked ratings (starts at D-1).",
                 setupNoticeTitle: "Firebase Configuration Needed",
-                setupNoticeDesc: "Paste your own Firebase Realtime Database config into FIREBASE_CONFIG near the top of the script to enable online multiplayer and live matches.",
+                setupNoticeDesc: "Paste your Firebase config into FIREBASE_CONFIG in the script and enable Google & Anonymous sign-in in Firebase Authentication.",
                 lobbyHeading: "Online Multiplayer Chess",
-                lobbySubtitle: "Create a room, join by code, or watch live matches",
-                yourNameLabel: "Your Display Name",
+                lobbySubtitle: "Play ranked matches by tier, casual games, or watch live",
+                yourNameLabel: "Display Name",
                 namePlaceholder: "e.g. Grandmaster",
+                countryLabel: "Country",
+                matchModeLabel: "Match Mode",
+                rankedMode: "Ranked",
+                casualMode: "Casual / Friend",
+                rankedRuleHint: "Same major rank (A/B/C/D) only. Rating & stats are updated.",
+                casualRuleHint: "Any rank can play. Rating & win/loss stats are not changed.",
                 selectSideLabel: "Choose Your Side",
                 whiteSide: "White",
                 blackSide: "Black",
@@ -587,8 +806,9 @@
                 liveMatchesTitle: "Live Public Matches",
                 noPublicMatches: "No public matches right now. Create a public room to get started!",
                 activeMatchesCount: "{n} active",
-                publicBadge: "Public",
-                privateBadge: "Private",
+                rankedBadge: "RANKED",
+                casualBadge: "CASUAL",
+                tierBadge: "Tier {tier}",
                 waitingSeat: "Waiting...",
                 watchBtn: "Watch",
                 joinOpenBtn: "Join",
@@ -597,6 +817,8 @@
                 flipBoardTitle: "Flip Board",
                 leaveBtn: "Leave",
                 waitingTitle: "Waiting for opponent to join...",
+                waitingRankedTier: "Ranked Match: Major Tier {tier} players only",
+                waitingCasualTier: "Casual Match: Open to all ranks",
                 waitingDesc: "Share this room code with your friend",
                 copyBtn: "Copy",
                 promoteTitle: "Choose promotion piece",
@@ -630,9 +852,12 @@
                 loseResign: "You resigned",
                 winTimeout: "Victory! (Opponent ran out of time)",
                 loseTimeout: "Defeat... Time out",
+                winDisconnect: "Victory! (Opponent disconnected)",
+                loseDisconnect: "Defeat... Disconnected",
                 specWinCheckmate: "{winner} wins by Checkmate!",
                 specWinResign: "{winner} wins by Resignation!",
                 specWinTimeout: "{winner} wins on Time!",
+                specWinDisconnect: "{winner} wins by Disconnect!",
                 descWhiteWins: "White wins the match",
                 descBlackWins: "Black wins the match",
                 drawTitle: "Draw Game",
@@ -640,18 +865,34 @@
                 drawInsufficient: "Draw by Insufficient Material",
                 drawThreefold: "Draw by Threefold Repetition",
                 drawRule: "Draw by 50-move rule / Agreement",
-                matchStateWaiting: "Waiting",
-                matchStatePlaying: "Playing",
-                matchStateCheck: "Check!",
-                matchStateFinished: "Finished",
+                profileModalTitle: "Player Profile & Stats",
+                uploadAvatarTitle: "Upload photo (128x128px)",
+                saveProfileBtn: "Save Profile",
+                profileSavedToast: "Profile saved!",
+                currentRankLabel: "Rank",
+                ratingLabel: "Rating",
+                peakRatingLabel: "Peak",
+                totalGamesLabel: "Games",
+                wldLabel: "W / L / D",
+                winRateLabel: "Win Rate",
+                streakLabel: "Streak (Best)",
+                recentMatchesTitle: "Recent Ranked Matches",
+                noMatchHistory: "No ranked matches recorded yet.",
+                resWin: "WIN",
+                resLoss: "LOSS",
+                resDraw: "DRAW",
                 toastCopied: "Copied room code: {code}",
                 toastCopyFail: "Failed to copy code",
                 toastConfigMissing: "Please set your FIREBASE_CONFIG first.",
                 toastAuthWait: "Connecting to server...",
+                toastGoogleSuccess: "Signed in with Google!",
+                toastGoogleFail: "Google sign-in failed.",
+                toastSignedOut: "Signed out.",
                 toastRoomCreated: "Room created! Share the code.",
                 toastRoomCreateErr: "Failed to create room.",
                 toastInvalidCode: "Please enter a valid room code.",
                 toastRoomNotFound: "Room not found.",
+                toastRankMismatch: "Ranked mismatch: Room requires Major Tier {required}, but you are Tier {mine}.",
                 toastJoinedMatch: "Joined match! Game started.",
                 toastJoinedSpectator: "Joined as a spectator.",
                 toastRoomFullSpec: "Seats are full. Joined as a spectator!",
@@ -666,12 +907,22 @@
             ja: {
                 appTitle: "オンラインチェス",
                 soundTitle: "効果音の切り替え",
+                signOutTitle: "ログアウト",
+                googleSignInBtn: "Googleでログイン",
+                googleShortBtn: "Googleログイン",
+                guestRankHint: "Googleログインするとプロフィール・アイコン・ランク戦績（D-1スタート）が保存されます。",
                 setupNoticeTitle: "Firebase 設定が必要です",
-                setupNoticeDesc: "オンライン対戦や公開対局一覧を使うには、スクリプト上部の FIREBASE_CONFIG にご自身の Firebase Realtime Database 設定を貼り付けてください。",
+                setupNoticeDesc: "スクリプト上部の FIREBASE_CONFIG に設定を貼り付け、Firebase Authentication で Google と匿名ログインを有効にしてください。",
                 lobbyHeading: "オンライン対戦チェス",
-                lobbySubtitle: "ルーム作成・コード参加・公開対局の観戦ができます",
-                yourNameLabel: "あなたのプレイヤー名",
+                lobbySubtitle: "同ランク帯のランク戦・カジュアル戦・ライブ観戦を楽しめます",
+                yourNameLabel: "プレイヤー名",
                 namePlaceholder: "例: チェスマスター",
+                countryLabel: "国・地域",
+                matchModeLabel: "対戦モード",
+                rankedMode: "ランク戦",
+                casualMode: "カジュアル / フレンド",
+                rankedRuleHint: "同じ大ランク（A/B/C/D）同士のみ対戦可。レートと戦績が変動します。",
+                casualRuleHint: "全ランク対戦可。レートや勝敗数は変動しません。",
                 selectSideLabel: "先手・後手の選択",
                 whiteSide: "白 (先手)",
                 blackSide: "黒 (後手)",
@@ -695,8 +946,9 @@
                 liveMatchesTitle: "公開中の対局一覧",
                 noPublicMatches: "現在公開中の対局はありません。公開ルームを作成して始めましょう！",
                 activeMatchesCount: "{n} 件表示中",
-                publicBadge: "公開",
-                privateBadge: "非公開",
+                rankedBadge: "ランク戦",
+                casualBadge: "カジュアル",
+                tierBadge: "{tier}ランク帯",
                 waitingSeat: "空き待ち...",
                 watchBtn: "観戦する",
                 joinOpenBtn: "参加する",
@@ -705,6 +957,8 @@
                 flipBoardTitle: "盤面を反転",
                 leaveBtn: "退出",
                 waitingTitle: "対戦相手の参加を待っています...",
+                waitingRankedTier: "ランク戦：{tier}ランク帯（A/B/C/D）のプレイヤーのみ参加可能",
+                waitingCasualTier: "カジュアル戦：ランク制限なし",
                 waitingDesc: "以下のルームコードを友達に共有してください",
                 copyBtn: "コピー",
                 promoteTitle: "昇格する駒を選択してください",
@@ -738,9 +992,12 @@
                 loseResign: "投了しました",
                 winTimeout: "勝利！(相手の時間切れ)",
                 loseTimeout: "敗北... 時間切れ",
+                winDisconnect: "勝利！(相手が切断しました)",
+                loseDisconnect: "敗北... 通信切断",
                 specWinCheckmate: "チェックメイトにより {winner} の勝利！",
                 specWinResign: "投了により {winner} の勝利！",
                 specWinTimeout: "時間切れにより {winner} の勝利！",
+                specWinDisconnect: "切断により {winner} の勝利！",
                 descWhiteWins: "白 (先手) の勝利です",
                 descBlackWins: "黒 (後手) の勝利です",
                 drawTitle: "引き分け (ドロー)",
@@ -748,18 +1005,34 @@
                 drawInsufficient: "戦力不足により引き分けです",
                 drawThreefold: "千日手 (同形三復) により引き分けです",
                 drawRule: "50手ルール等の規定により引き分けです",
-                matchStateWaiting: "待機中",
-                matchStatePlaying: "対局中",
-                matchStateCheck: "チェック！",
-                matchStateFinished: "終了",
+                profileModalTitle: "プロフィール・戦績",
+                uploadAvatarTitle: "画像をアップロード（128×128px縮小）",
+                saveProfileBtn: "プロフィールを保存",
+                profileSavedToast: "プロフィールを保存しました！",
+                currentRankLabel: "ランク",
+                ratingLabel: "レート",
+                peakRatingLabel: "最高レート",
+                totalGamesLabel: "総試合数",
+                wldLabel: "勝 / 負 / 分",
+                winRateLabel: "勝率",
+                streakLabel: "連勝 (最高)",
+                recentMatchesTitle: "直近のランク戦ログ",
+                noMatchHistory: "まだランク戦の履歴はありません。",
+                resWin: "勝利",
+                resLoss: "敗北",
+                resDraw: "引分",
                 toastCopied: "ルームコード「{code}」をコピーしました",
                 toastCopyFail: "コピーに失敗しました",
                 toastConfigMissing: "先に FIREBASE_CONFIG を設定してください。",
                 toastAuthWait: "サーバーに接続しています...",
+                toastGoogleSuccess: "Googleアカウントでログインしました！",
+                toastGoogleFail: "Googleログインに失敗しました。",
+                toastSignedOut: "ログアウトしました。",
                 toastRoomCreated: "ルームを作成しました！コードを共有してください",
                 toastRoomCreateErr: "ルームの作成に失敗しました",
                 toastInvalidCode: "正しいルームコードを入力してください",
                 toastRoomNotFound: "指定されたルームが見つかりません",
+                toastRankMismatch: "ランク不一致：この部屋は {required} ランク帯専用です（あなたは {mine} ランク）。",
                 toastJoinedMatch: "ルームに参加しました！対局開始です",
                 toastJoinedSpectator: "観戦モードで入室しました",
                 toastRoomFullSpec: "対局席が満員のため、観戦モードで入室しました",
@@ -779,6 +1052,25 @@
                 str = str.replace(`{${k}}`, v);
             }
             return str;
+        }
+
+        function populateCountrySelects() {
+            const selects = [
+                document.getElementById('lobby-country-select'),
+                document.getElementById('profile-country-select')
+            ];
+            selects.forEach(sel => {
+                if (!sel) return;
+                const prev = sel.value || (myProfile && myProfile.country) || 'UN';
+                sel.innerHTML = '';
+                COUNTRIES.forEach(c => {
+                    const opt = document.createElement('option');
+                    opt.value = c.code;
+                    opt.textContent = `${c.flag} ${currentLang === 'ja' ? c.ja : c.en}`;
+                    sel.appendChild(opt);
+                });
+                sel.value = prev;
+            });
         }
 
         function applyLanguage(lang) {
@@ -805,7 +1097,11 @@
                 el.title = t(el.getAttribute('data-i18n-title'));
             });
 
+            updateModeHintText();
+            populateCountrySelects();
+            renderProfileUI();
             renderPublicMatchesList(latestPublicRooms);
+
             if (currentRoomId && latestRoomData) {
                 updateRoomBadges(latestRoomData);
                 updatePlayerBars(latestRoomData);
@@ -818,7 +1114,7 @@
         document.getElementById('lang-ja-btn').addEventListener('click', () => applyLanguage('ja'));
 
         // =========================================================================
-        // 3. Sound Effects (Safe Web Audio / Tone.js after user gesture)
+        // 4. Sound Effects (Safe Web Audio / Tone.js after user gesture)
         // =========================================================================
         let soundEnabled = true;
         let synth = null;
@@ -862,20 +1158,38 @@
         });
 
         // =========================================================================
-        // 4. Firebase Realtime Database & Anonymous Auth
+        // 5. Firebase Auth (Google + Anonymous Fallback) & User Profile Persistence
         // =========================================================================
         let db = null;
         let auth = null;
         let currentUserId = null;
+        let isGoogleUser = false;
         let authReady = false;
         let publicRoomsRef = null;
         let publicRoomsListener = null;
+        let userProfileRef = null;
+
+        let myProfile = {
+            displayName: "Player",
+            country: "UN",
+            avatar: createDefaultAvatarDataUrl("P"),
+            rating: INITIAL_RATING,
+            peakRating: INITIAL_RATING,
+            wins: 0,
+            losses: 0,
+            draws: 0,
+            totalGames: 0,
+            currentStreak: 0,
+            bestStreak: 0,
+            matchHistory: []
+        };
 
         async function initFirebase() {
             const noticeEl = document.getElementById('firebase-setup-notice');
             if (!isFirebaseConfigured(FIREBASE_CONFIG)) {
                 noticeEl.classList.remove('hidden');
                 document.getElementById('user-id-display').textContent = "Config Required";
+                renderProfileUI();
                 return;
             }
 
@@ -886,21 +1200,271 @@
                 auth = firebase.auth();
                 db = firebase.database();
 
-                const cred = await auth.signInAnonymously();
-                currentUserId = cred.user.uid;
-                authReady = true;
-                document.getElementById('user-id-display').textContent = currentUserId;
+                auth.onAuthStateChanged(async (user) => {
+                    if (!user) {
+                        try {
+                            await auth.signInAnonymously();
+                        } catch (e) {
+                            console.error("Anonymous sign-in error:", e);
+                        }
+                        return;
+                    }
 
-                subscribeToPublicMatches();
+                    currentUserId = user.uid;
+                    isGoogleUser = Boolean(user.providerData && user.providerData.some(p => p.providerId === 'google.com'));
+                    authReady = true;
+                    document.getElementById('user-id-display').textContent = currentUserId;
+
+                    updateAuthHeaderUI();
+                    await loadOrCreateUserProfile(user);
+                    subscribeToPublicMatches();
+                });
             } catch (err) {
-                console.error("Firebase init/auth error:", err);
+                console.error("Firebase init error:", err);
                 document.getElementById('user-id-display').textContent = "Connection Error";
                 showToast(err.message || "Firebase connection failed", "error");
             }
         }
 
+        function updateAuthHeaderUI() {
+            const signInBtn = document.getElementById('google-signin-btn');
+            const signOutBtn = document.getElementById('google-signout-btn');
+            const profileBtn = document.getElementById('open-profile-btn');
+            const guestBanner = document.getElementById('guest-rank-notice');
+
+            if (isGoogleUser) {
+                signInBtn.classList.add('hidden');
+                signOutBtn.classList.remove('hidden');
+                profileBtn.classList.remove('hidden');
+                profileBtn.classList.add('flex');
+                guestBanner.classList.add('hidden');
+            } else {
+                signInBtn.classList.remove('hidden');
+                signOutBtn.classList.add('hidden');
+                profileBtn.classList.remove('hidden');
+                profileBtn.classList.add('flex');
+                guestBanner.classList.remove('hidden');
+            }
+        }
+
+        async function signInWithGoogle() {
+            ensureAudioReady();
+            if (!isFirebaseConfigured(FIREBASE_CONFIG)) {
+                return showToast(t('toastConfigMissing'), "error");
+            }
+            try {
+                const provider = new firebase.auth.GoogleAuthProvider();
+                await auth.signInWithPopup(provider);
+                showToast(t('toastGoogleSuccess'), "success");
+            } catch (err) {
+                console.error("Google login error:", err);
+                showToast(err.message || t('toastGoogleFail'), "error");
+            }
+        }
+
+        document.getElementById('google-signin-btn').addEventListener('click', signInWithGoogle);
+        document.getElementById('banner-google-signin-btn').addEventListener('click', signInWithGoogle);
+
+        document.getElementById('google-signout-btn').addEventListener('click', async () => {
+            ensureAudioReady();
+            if (!auth) return;
+            try {
+                await auth.signOut();
+                showToast(t('toastSignedOut'), "info");
+            } catch (e) {}
+        });
+
+        async function loadOrCreateUserProfile(firebaseUser) {
+            if (!db || !currentUserId) return;
+            if (userProfileRef) userProfileRef.off();
+
+            userProfileRef = db.ref('users/' + currentUserId);
+            const snap = await userProfileRef.once('value');
+
+            const fallbackName = (firebaseUser.displayName || "Player").slice(0, 16);
+            const defaultAvatar = createDefaultAvatarDataUrl(fallbackName);
+
+            if (!snap.exists()) {
+                const initialObj = {
+                    displayName: fallbackName,
+                    country: "UN",
+                    avatar: defaultAvatar,
+                    rating: INITIAL_RATING,
+                    peakRating: INITIAL_RATING,
+                    wins: 0,
+                    losses: 0,
+                    draws: 0,
+                    totalGames: 0,
+                    currentStreak: 0,
+                    bestStreak: 0,
+                    matchHistory: [],
+                    updatedAt: Date.now()
+                };
+                await userProfileRef.set(initialObj);
+            }
+
+            userProfileRef.on('value', (uSnap) => {
+                const val = uSnap.val() || {};
+                const histRaw = val.matchHistory;
+                const histArr = Array.isArray(histRaw)
+                    ? histRaw
+                    : (histRaw && typeof histRaw === 'object' ? Object.values(histRaw) : []);
+
+                myProfile = {
+                    displayName: (val.displayName || fallbackName).slice(0, 16),
+                    country: val.country || "UN",
+                    avatar: val.avatar || defaultAvatar,
+                    rating: typeof val.rating === 'number' ? val.rating : INITIAL_RATING,
+                    peakRating: typeof val.peakRating === 'number' ? val.peakRating : INITIAL_RATING,
+                    wins: val.wins || 0,
+                    losses: val.losses || 0,
+                    draws: val.draws || 0,
+                    totalGames: val.totalGames || 0,
+                    currentStreak: val.currentStreak || 0,
+                    bestStreak: val.bestStreak || 0,
+                    matchHistory: histArr.slice(-30).reverse()
+                };
+
+                document.getElementById('player-name').value = myProfile.displayName;
+                document.getElementById('lobby-country-select').value = myProfile.country;
+                renderProfileUI();
+            });
+        }
+
+        function renderProfileUI() {
+            const rankInfo = getRankFromRating(myProfile.rating);
+            const cInfo = getCountryInfo(myProfile.country);
+
+            document.getElementById('header-avatar-img').src = myProfile.avatar;
+            document.getElementById('header-flag').textContent = cInfo.flag;
+            document.getElementById('header-name-text').textContent = myProfile.displayName;
+            document.getElementById('header-rank-badge').textContent = `${rankInfo.label} · ${rankInfo.rating}`;
+
+            document.getElementById('profile-edit-avatar').src = myProfile.avatar;
+            document.getElementById('profile-name-input').value = myProfile.displayName;
+            document.getElementById('profile-country-select').value = myProfile.country;
+
+            document.getElementById('stat-rank-sub').textContent = rankInfo.label;
+            document.getElementById('stat-rating').textContent = rankInfo.rating;
+            document.getElementById('stat-peak-rating').textContent = myProfile.peakRating;
+            document.getElementById('stat-total-games').textContent = myProfile.totalGames;
+            document.getElementById('stat-wld').textContent = `${myProfile.wins}/${myProfile.losses}/${myProfile.draws}`;
+
+            const winRate = myProfile.totalGames > 0
+                ? Math.round((myProfile.wins / myProfile.totalGames) * 100)
+                : 0;
+            document.getElementById('stat-win-rate').textContent = `${winRate}%`;
+            document.getElementById('stat-streak').textContent = `${myProfile.currentStreak} (${myProfile.bestStreak})`;
+
+            const histContainer = document.getElementById('profile-match-history');
+            if (!myProfile.matchHistory || myProfile.matchHistory.length === 0) {
+                histContainer.innerHTML = `<div class="text-slate-500 text-center py-4 bg-slate-900/40 rounded-xl">${t('noMatchHistory')}</div>`;
+            } else {
+                histContainer.innerHTML = '';
+                myProfile.matchHistory.forEach(item => {
+                    const row = document.createElement('div');
+                    let badgeClass = 'bg-slate-700 text-slate-200';
+                    let resText = t('resDraw');
+                    if (item.result === 'win') {
+                        badgeClass = 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                        resText = t('resWin');
+                    } else if (item.result === 'loss') {
+                        badgeClass = 'bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                        resText = t('resLoss');
+                    }
+                    const deltaNum = item.ratingDelta || 0;
+                    const deltaStr = deltaNum >= 0 ? `+${deltaNum}` : `${deltaNum}`;
+                    const deltaColor = deltaNum > 0 ? 'text-emerald-400' : (deltaNum < 0 ? 'text-rose-400' : 'text-slate-400');
+
+                    row.className = 'flex items-center justify-between gap-2 bg-slate-900/70 border border-slate-700/70 rounded-xl px-3 py-2';
+                    row.innerHTML = `
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded ${badgeClass}">${resText}</span>
+                            <span class="truncate font-semibold text-white">vs ${escapeHtml(item.opponentName || 'Opponent')}</span>
+                            <span class="text-[10px] text-slate-400 font-mono">(${escapeHtml(item.opponentRank || '')})</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0 font-mono">
+                            <span class="text-[10px] text-slate-400">${escapeHtml(item.reason || '')}</span>
+                            <span class="font-bold ${deltaColor}">${deltaStr}</span>
+                        </div>
+                    `;
+                    histContainer.appendChild(row);
+                });
+            }
+        }
+
+        // Profile Modal Open / Avatar Resize (128x128px) / Save
+        document.getElementById('open-profile-btn').addEventListener('click', () => {
+            ensureAudioReady();
+            renderProfileUI();
+            document.getElementById('profile-modal').classList.remove('hidden');
+        });
+
+        document.getElementById('close-profile-btn').addEventListener('click', () => {
+            document.getElementById('profile-modal').classList.add('hidden');
+        });
+
+        document.getElementById('avatar-file-input').addEventListener('change', async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+                const resizedDataUrl = await resizeImageTo128Square(file);
+                myProfile.avatar = resizedDataUrl;
+                document.getElementById('profile-edit-avatar').src = resizedDataUrl;
+            } catch (err) {
+                console.error("Image resize error:", err);
+                showToast("Image processing failed", "error");
+            }
+        });
+
+        document.getElementById('save-profile-btn').addEventListener('click', async () => {
+            ensureAudioReady();
+            const newName = (document.getElementById('profile-name-input').value.trim() || "Player").slice(0, 16);
+            const newCountry = document.getElementById('profile-country-select').value || "UN";
+
+            myProfile.displayName = newName;
+            myProfile.country = newCountry;
+            document.getElementById('player-name').value = newName;
+            document.getElementById('lobby-country-select').value = newCountry;
+
+            if (db && currentUserId) {
+                try {
+                    await db.ref('users/' + currentUserId).update({
+                        displayName: newName,
+                        country: newCountry,
+                        avatar: myProfile.avatar,
+                        updatedAt: Date.now()
+                    });
+                } catch (err) {
+                    console.error("Profile save error:", err);
+                }
+            }
+
+            renderProfileUI();
+            document.getElementById('profile-modal').classList.add('hidden');
+            showToast(t('profileSavedToast'), "success");
+        });
+
+        document.getElementById('lobby-country-select').addEventListener('change', async (e) => {
+            const code = e.target.value;
+            myProfile.country = code;
+            renderProfileUI();
+            if (db && currentUserId) {
+                try { await db.ref('users/' + currentUserId + '/country').set(code); } catch (err) {}
+            }
+        });
+
+        document.getElementById('player-name').addEventListener('change', async (e) => {
+            const name = (e.target.value.trim() || "Player").slice(0, 16);
+            myProfile.displayName = name;
+            renderProfileUI();
+            if (db && currentUserId) {
+                try { await db.ref('users/' + currentUserId + '/displayName').set(name); } catch (err) {}
+            }
+        });
+
         // =========================================================================
-        // 5. Chess SVGs, Values & State
+        // 6. Chess SVGs, Values & State
         // =========================================================================
         const PIECE_SVGS = {
             wP: `<svg viewBox="0 0 45 45"><path d="M22.5 9c-2.21 0-4 1.79-4 4 0 .89.29 1.71.78 2.38C17.33 16.5 16 18.59 16 21c0 2.03.94 3.84 2.41 5.03-3 1.06-7.41 5.55-7.41 13.47h23c0-7.92-4.41-12.41-7.41-13.47 1.47-1.19 2.41-3 2.41-5.03 0-2.41-1.33-4.5-3.28-5.62.49-.67.78-1.49.78-2.38 0-2.21-1.79-4-4-4z" fill="#fff" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round"/></svg>`,
@@ -924,6 +1488,7 @@
         const PIECE_VALUES = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 
         const chess = new Chess();
+        let selectedModeChoice = 'ranked'; // 'ranked' | 'casual'
         let selectedColorChoice = 'w';
         let currentRoomId = null;
         let myRole = null; // 'w', 'b', or 'spectator'
@@ -938,10 +1503,11 @@
         let latestPublicRooms = [];
         let lastMoveCount = 0;
         let clockInterval = null;
-        let timeoutReported = false;
+        let settlementInFlight = false;
+        let myDisplayedRatingDelta = null;
 
         // =========================================================================
-        // 6. UI Helpers (Toast, Confirm, Clipboard, Escaping)
+        // 7. UI Helpers (Toast, Confirm, Clipboard, Escaping)
         // =========================================================================
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
@@ -964,7 +1530,7 @@
             setTimeout(() => {
                 toast.classList.add('translate-x-full', 'opacity-0');
                 setTimeout(() => toast.remove(), 300);
-            }, 3200);
+            }, 3400);
         }
 
         function showCustomConfirm(title, message, onConfirm) {
@@ -1016,7 +1582,7 @@
         }
 
         // =========================================================================
-        // 7. Live Public Matches Lobby Feed
+        // 8. Live Public Matches Lobby Feed
         // =========================================================================
         function subscribeToPublicMatches() {
             if (!db) return;
@@ -1030,13 +1596,11 @@
                 snap.forEach(child => {
                     const r = child.val();
                     if (!r || !r.isPublic) return;
-                    // Filter out stale rooms older than 6 hours
                     const updatedAt = r.lastMoveTimestamp || r.createdAt || now;
                     if (now - updatedAt > 6 * 60 * 60 * 1000) return;
                     rooms.push({ code: child.key, ...r });
                 });
 
-                // Sort: playing & waiting first, then newest
                 rooms.sort((a, b) => {
                     const rank = (st) => (st === 'playing' ? 0 : st === 'waiting' ? 1 : 2);
                     const diff = rank(a.status) - rank(b.status);
@@ -1061,29 +1625,31 @@
                 return;
             }
 
+            const myMajorTier = getRankFromRating(myProfile.rating).major;
             listEl.innerHTML = '';
+
             rooms.forEach(room => {
                 const whiteName = room.whiteName || t('waitingSeat');
                 const blackName = room.blackName || t('waitingSeat');
+                const wFlag = getCountryInfo(room.whiteCountry).flag;
+                const bFlag = getCountryInfo(room.blackCountry).flag;
                 const tcLabel = formatTimeControlLabel(room.initialTimeMs, room.incrementMs);
                 const specCount = room.spectators ? Object.keys(room.spectators).length : 0;
+                const isRanked = room.mode === 'ranked';
+                const hasOpenSeat = (!room.whiteId || !room.blackId) && room.status !== 'finished';
+                const tierAllowed = !isRanked || !room.majorTier || room.majorTier === myMajorTier;
+                const canJoinSeat = hasOpenSeat && tierAllowed;
 
-                let stateBadgeText = t('matchStatePlaying');
-                let stateBadgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-                if (room.status === 'waiting') {
-                    stateBadgeText = t('matchStateWaiting');
-                    stateBadgeClass = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-                } else if (room.status === 'finished') {
-                    stateBadgeText = t('matchStateFinished');
-                    stateBadgeClass = 'bg-slate-700/70 text-slate-300 border-slate-600';
-                } else if (room.inCheck) {
-                    stateBadgeText = t('matchStateCheck');
-                    stateBadgeClass = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
-                }
+                const modeBadge = isRanked
+                    ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">${t('rankedBadge')}</span>`
+                    : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-500/30">${t('casualBadge')}</span>`;
 
-                const hasOpenSeat = !room.whiteId || !room.blackId;
-                const actionBtnLabel = (room.status === 'waiting' && hasOpenSeat) ? t('joinOpenBtn') : t('watchBtn');
-                const actionBtnClass = (room.status === 'waiting' && hasOpenSeat)
+                const tierBadge = isRanked && room.majorTier
+                    ? `<span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-amber-200 border border-slate-600">${t('tierBadge', { tier: room.majorTier })}</span>`
+                    : '';
+
+                const actionLabel = canJoinSeat ? t('joinOpenBtn') : t('watchBtn');
+                const actionClass = canJoinSeat
                     ? 'bg-emerald-600 hover:bg-emerald-500 text-white shadow-md shadow-emerald-600/20'
                     : 'bg-indigo-600/85 hover:bg-indigo-500 text-white border border-indigo-400/30';
 
@@ -1091,28 +1657,28 @@
                 card.className = 'bg-slate-900/75 hover:bg-slate-900 border border-slate-700/80 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition';
                 card.innerHTML = `
                     <div class="space-y-1.5 min-w-0">
-                        <div class="flex items-center gap-2 flex-wrap">
+                        <div class="flex items-center gap-1.5 flex-wrap">
                             <span class="font-mono text-xs font-bold px-2 py-0.5 rounded bg-slate-800 border border-slate-700 text-emerald-400">${escapeHtml(room.code)}</span>
-                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded border ${stateBadgeClass}">${escapeHtml(stateBadgeText)}</span>
+                            ${modeBadge}
+                            ${tierBadge}
                             <span class="text-[11px] font-mono text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${escapeHtml(tcLabel)}</span>
                             <span class="text-[11px] text-indigo-300"><i class="fa-regular fa-eye mr-1"></i>${specCount}</span>
                         </div>
                         <div class="flex items-center gap-2 text-xs sm:text-sm font-bold text-white truncate">
-                            <span class="truncate"><i class="fa-solid fa-chess-king text-white mr-1 text-xs"></i>${escapeHtml(whiteName)}</span>
+                            <span class="truncate">${wFlag} ${escapeHtml(whiteName)}${isRanked && room.whiteRating ? ` <span class="text-[11px] font-mono text-amber-300">(${room.whiteRating})</span>` : ''}</span>
                             <span class="text-slate-500 text-xs font-normal">vs</span>
-                            <span class="truncate"><i class="fa-solid fa-chess-king text-slate-400 mr-1 text-xs"></i>${escapeHtml(blackName)}</span>
+                            <span class="truncate">${bFlag} ${escapeHtml(blackName)}${isRanked && room.blackRating ? ` <span class="text-[11px] font-mono text-amber-300">(${room.blackRating})</span>` : ''}</span>
                         </div>
                     </div>
-                    <button type="button" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${actionBtnClass}">
-                        <i class="fa-regular ${actionBtnLabel === t('joinOpenBtn') ? 'fa-chess-pawn' : 'fa-eye'}"></i>
-                        <span>${escapeHtml(actionBtnLabel)}</span>
+                    <button type="button" class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-1.5 ${actionClass}">
+                        <i class="fa-regular ${canJoinSeat ? 'fa-chess-pawn' : 'fa-eye'}"></i>
+                        <span>${escapeHtml(actionLabel)}</span>
                     </button>
                 `;
 
                 card.querySelector('button').addEventListener('click', () => {
                     ensureAudioReady();
-                    const forceSpec = !(room.status === 'waiting' && hasOpenSeat);
-                    joinRoomByCode(room.code, forceSpec);
+                    joinRoomByCode(room.code, !canJoinSeat);
                 });
 
                 listEl.appendChild(card);
@@ -1120,8 +1686,32 @@
         }
 
         // =========================================================================
-        // 8. Lobby Actions (Create / Join / Spectate)
+        // 9. Lobby Mode / Color / Create / Join / Spectate
         // =========================================================================
+        function updateModeHintText() {
+            const hint = document.getElementById('mode-rule-hint');
+            hint.textContent = selectedModeChoice === 'ranked' ? t('rankedRuleHint') : t('casualRuleHint');
+            hint.className = selectedModeChoice === 'ranked'
+                ? 'text-[11px] text-amber-300/90 mt-1.5'
+                : 'text-[11px] text-sky-300/90 mt-1.5';
+        }
+
+        document.querySelectorAll('.mode-choice-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                ensureAudioReady();
+                selectedModeChoice = btn.dataset.mode;
+                document.querySelectorAll('.mode-choice-btn').forEach(b => {
+                    b.className = 'mode-choice-btn py-2 px-2.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition';
+                });
+                if (selectedModeChoice === 'ranked') {
+                    btn.className = 'mode-choice-btn py-2 px-2.5 rounded-lg border border-amber-500 bg-amber-500/20 text-amber-200 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+                } else {
+                    btn.className = 'mode-choice-btn py-2 px-2.5 rounded-lg border border-sky-500 bg-sky-500/20 text-sky-200 text-xs font-bold flex items-center justify-center gap-1.5 transition';
+                }
+                updateModeHintText();
+            });
+        });
+
         document.querySelectorAll('.color-choice-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 ensureAudioReady();
@@ -1153,9 +1743,13 @@
                 return showToast(t('toastAuthWait'), "error");
             }
 
-            const playerName = document.getElementById('player-name').value.trim() || "Player 1";
+            const playerName = (document.getElementById('player-name').value.trim() || myProfile.displayName || "Player 1").slice(0, 16);
+            const playerCountry = document.getElementById('lobby-country-select').value || myProfile.country || "UN";
             const roomCode = generateRoomCode();
             const isPublic = Boolean(document.getElementById('public-match-checkbox').checked);
+            const mode = selectedModeChoice; // 'ranked' | 'casual'
+            const rankInfo = getRankFromRating(myProfile.rating);
+            const majorTier = mode === 'ranked' ? rankInfo.major : null;
 
             let hostColor = selectedColorChoice;
             if (hostColor === 'random') {
@@ -1168,17 +1762,30 @@
 
             const freshChess = new Chess();
             const now = Date.now();
+            const isWhite = hostColor === 'w';
+
             const roomData = {
                 roomCode: roomCode,
+                mode: mode,
+                majorTier: majorTier,
                 isPublic: isPublic,
                 fen: freshChess.fen(),
                 pgn: "",
                 turn: 'w',
                 inCheck: false,
-                whiteId: hostColor === 'w' ? currentUserId : null,
-                whiteName: hostColor === 'w' ? playerName : null,
-                blackId: hostColor === 'b' ? currentUserId : null,
-                blackName: hostColor === 'b' ? playerName : null,
+                whiteId: isWhite ? currentUserId : null,
+                whiteName: isWhite ? playerName : null,
+                whiteCountry: isWhite ? playerCountry : null,
+                whiteRating: isWhite ? rankInfo.rating : null,
+                whiteRank: isWhite ? rankInfo.label : null,
+                whiteAvatar: isWhite ? myProfile.avatar : null,
+                blackId: !isWhite ? currentUserId : null,
+                blackName: !isWhite ? playerName : null,
+                blackCountry: !isWhite ? playerCountry : null,
+                blackRating: !isWhite ? rankInfo.rating : null,
+                blackRank: !isWhite ? rankInfo.label : null,
+                blackAvatar: !isWhite ? myProfile.avatar : null,
+                presence: { [currentUserId]: true },
                 spectators: {},
                 initialTimeMs: initialTimeMs,
                 incrementMs: incrementMs,
@@ -1188,6 +1795,7 @@
                 status: 'waiting', // 'waiting', 'playing', 'finished'
                 winner: null,
                 endReason: null,
+                settled: false,
                 lastMove: null,
                 reaction: null,
                 createdAt: now
@@ -1196,8 +1804,8 @@
             try {
                 const rRef = db.ref('chess_rooms/' + roomCode);
                 await rRef.set(roomData);
-                // Clean up room automatically if host disconnects while waiting
-                rRef.onDisconnect().remove();
+                // If host disconnects while still waiting, remove room; once playing, presence onDisconnect triggers loss
+                rRef.child('presence/' + currentUserId).onDisconnect().remove();
 
                 myRole = hostColor;
                 boardOrientation = myRole;
@@ -1231,7 +1839,9 @@
                 return showToast(t('toastAuthWait'), "error");
             }
 
-            const playerName = document.getElementById('player-name').value.trim() || (forceSpectate ? "Spectator" : "Player 2");
+            const playerName = (document.getElementById('player-name').value.trim() || myProfile.displayName || (forceSpectate ? "Spectator" : "Player 2")).slice(0, 16);
+            const playerCountry = document.getElementById('lobby-country-select').value || myProfile.country || "UN";
+            const myRankInfo = getRankFromRating(myProfile.rating);
 
             try {
                 const rRef = db.ref('chess_rooms/' + codeInput);
@@ -1245,12 +1855,16 @@
                 // Reconnect if already seated
                 if (!forceSpectate) {
                     if (data.whiteId === currentUserId) {
+                        await rRef.child('presence/' + currentUserId).set(true);
+                        rRef.child('presence/' + currentUserId).onDisconnect().remove();
                         myRole = 'w';
                         boardOrientation = 'w';
                         enterGameRoom(codeInput);
                         return;
                     }
                     if (data.blackId === currentUserId) {
+                        await rRef.child('presence/' + currentUserId).set(true);
+                        rRef.child('presence/' + currentUserId).onDisconnect().remove();
                         myRole = 'b';
                         boardOrientation = 'b';
                         enterGameRoom(codeInput);
@@ -1258,27 +1872,45 @@
                     }
                 }
 
-                // Join open player seat
-                if (!forceSpectate && (!data.whiteId || !data.blackId)) {
+                const hasOpenSeat = (!data.whiteId || !data.blackId) && data.status !== 'finished';
+
+                // Enforce Major Tier matching for Ranked seats
+                if (!forceSpectate && hasOpenSeat && data.mode === 'ranked' && data.majorTier) {
+                    if (data.majorTier !== myRankInfo.major) {
+                        showToast(t('toastRankMismatch', { required: data.majorTier, mine: myRankInfo.major }), "error");
+                        return;
+                    }
+                }
+
+                if (!forceSpectate && hasOpenSeat) {
                     const updates = {
                         status: 'playing',
-                        lastMoveTimestamp: Date.now()
+                        lastMoveTimestamp: Date.now(),
+                        ['presence/' + currentUserId]: true
                     };
                     if (!data.whiteId) {
                         updates.whiteId = currentUserId;
                         updates.whiteName = playerName;
+                        updates.whiteCountry = playerCountry;
+                        updates.whiteRating = myRankInfo.rating;
+                        updates.whiteRank = myRankInfo.label;
+                        updates.whiteAvatar = myProfile.avatar;
                         myRole = 'w';
                     } else {
                         updates.blackId = currentUserId;
                         updates.blackName = playerName;
+                        updates.blackCountry = playerCountry;
+                        updates.blackRating = myRankInfo.rating;
+                        updates.blackRank = myRankInfo.label;
+                        updates.blackAvatar = myProfile.avatar;
                         myRole = 'b';
                     }
                     await rRef.update(updates);
+                    rRef.child('presence/' + currentUserId).onDisconnect().remove();
                     boardOrientation = myRole;
                     enterGameRoom(codeInput);
                     showToast(t('toastJoinedMatch'), "success");
                 } else {
-                    // Join as spectator
                     const specRef = db.ref(`chess_rooms/${codeInput}/spectators/${currentUserId}`);
                     await specRef.set({ id: currentUserId, name: playerName, joinedAt: Date.now() });
                     specRef.onDisconnect().remove();
@@ -1295,11 +1927,12 @@
         }
 
         // =========================================================================
-        // 9. Enter Room & Real-Time Synchronization
+        // 10. Enter Room, Real-Time Sync & Disconnect Loss Settlement
         // =========================================================================
         function enterGameRoom(roomCode) {
             currentRoomId = roomCode;
-            timeoutReported = false;
+            settlementInFlight = false;
+            myDisplayedRatingDelta = null;
             lastMoveCount = 0;
 
             document.getElementById('lobby-screen').classList.add('hidden');
@@ -1360,7 +1993,10 @@
             if (data.pgn) chess.load_pgn(data.pgn);
             else chess.load(data.fen);
 
-            if (data.status === 'playing') timeoutReported = false;
+            if (data.status === 'playing') {
+                settlementInFlight = false;
+                myDisplayedRatingDelta = null;
+            }
 
             const history = chess.history({ verbose: true });
             if (history.length > lastMoveCount) {
@@ -1373,6 +2009,23 @@
                 playSound('gameover');
             }
             lastMoveCount = history.length;
+
+            // Detect opponent disconnect during an active match
+            if (data.status === 'playing' && data.whiteId && data.blackId && !data.settled) {
+                const presence = data.presence || {};
+                const whitePresent = Boolean(presence[data.whiteId]);
+                const blackPresent = Boolean(presence[data.blackId]);
+                if (!whitePresent && blackPresent && myRole === 'b') {
+                    finalizeMatchOutcome('b', 'disconnect', data);
+                } else if (!blackPresent && whitePresent && myRole === 'w') {
+                    finalizeMatchOutcome('w', 'disconnect', data);
+                }
+            }
+
+            // If match is finished & not yet settled in player stats, settle once
+            if (data.status === 'finished' && !data.settled && (myRole === 'w' || myRole === 'b')) {
+                settlePlayerStatsIfNeeded(data);
+            }
 
             selectedSquare = null;
             legalMovesForSelected = [];
@@ -1391,19 +2044,156 @@
         }
 
         function updateRoomBadges(data) {
-            document.getElementById('room-tc-badge').textContent = formatTimeControlLabel(data.initialTimeMs, data.incrementMs);
-            const visBadge = document.getElementById('room-visibility-badge');
-            if (data.isPublic) {
-                visBadge.textContent = t('publicBadge');
-                visBadge.className = 'text-[10px] px-2 py-0.5 rounded-md font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+            const isRanked = data.mode === 'ranked';
+            const modeBadge = document.getElementById('room-mode-badge');
+            const tierBadge = document.getElementById('room-tier-badge');
+            const waitingNote = document.getElementById('waiting-tier-note');
+
+            if (isRanked) {
+                modeBadge.textContent = t('rankedBadge');
+                modeBadge.className = 'text-[10px] px-2 py-0.5 rounded-md font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                tierBadge.textContent = t('tierBadge', { tier: data.majorTier || 'D' });
+                tierBadge.classList.remove('hidden');
+                waitingNote.textContent = t('waitingRankedTier', { tier: data.majorTier || 'D' });
             } else {
-                visBadge.textContent = t('privateBadge');
-                visBadge.className = 'text-[10px] px-2 py-0.5 rounded-md font-semibold bg-slate-700/80 text-slate-300 border border-slate-600';
+                modeBadge.textContent = t('casualBadge');
+                modeBadge.className = 'text-[10px] px-2 py-0.5 rounded-md font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30';
+                tierBadge.classList.add('hidden');
+                waitingNote.textContent = t('waitingCasualTier');
             }
+
+            document.getElementById('room-tc-badge').textContent = formatTimeControlLabel(data.initialTimeMs, data.incrementMs);
         }
 
         // =========================================================================
-        // 10. Chess Clock & Timeout Detection
+        // 11. Match Settlement, Elo Rating & Match History (Idempotent)
+        // =========================================================================
+        async function finalizeMatchOutcome(winner, reason, roomData) {
+            if (!currentRoomId || !db || settlementInFlight) return;
+            settlementInFlight = true;
+
+            try {
+                await db.ref('chess_rooms/' + currentRoomId).transaction((curr) => {
+                    if (!curr) return curr;
+                    if (curr.status === 'finished' && curr.settled) return curr;
+                    curr.status = 'finished';
+                    curr.winner = winner;
+                    curr.endReason = reason;
+                    return curr;
+                });
+
+                const freshSnap = await db.ref('chess_rooms/' + currentRoomId).once('value');
+                if (freshSnap.exists()) {
+                    await settlePlayerStatsIfNeeded(freshSnap.val());
+                }
+            } catch (err) {
+                console.error("Finalize outcome error:", err);
+                settlementInFlight = false;
+            }
+        }
+
+        async function settlePlayerStatsIfNeeded(roomData) {
+            if (!roomData || roomData.status !== 'finished' || roomData.settled) return;
+            if (myRole !== 'w' && myRole === 'b') return;
+            if (!db || !currentUserId) return;
+
+            const settleKey = myRole === 'w' ? 'settledWhite' : 'settledBlack';
+            const rRef = db.ref('chess_rooms/' + currentRoomId);
+
+            // Claim per-player settlement atomically
+            let claimed = false;
+            await rRef.child(settleKey).transaction((already) => {
+                if (already) return already;
+                claimed = true;
+                return true;
+            });
+            if (!claimed) return;
+
+            const isRanked = roomData.mode === 'ranked';
+            const winner = roomData.winner; // 'w' | 'b' | 'draw'
+            const result = winner === 'draw' ? 'draw' : (winner === myRole ? 'win' : 'loss');
+            const score = result === 'win' ? 1 : (result === 'draw' ? 0.5 : 0);
+
+            const oppName = myRole === 'w' ? (roomData.blackName || 'Opponent') : (roomData.whiteName || 'Opponent');
+            const oppRating = myRole === 'w' ? (roomData.blackRating || INITIAL_RATING) : (roomData.whiteRating || INITIAL_RATING);
+            const oppRank = getRankFromRating(oppRating).label;
+
+            const uRef = db.ref('users/' + currentUserId);
+            const uSnap = await uRef.once('value');
+            const uVal = uSnap.val() || {};
+
+            const prevRating = typeof uVal.rating === 'number' ? uVal.rating : INITIAL_RATING;
+            const prevPeak = typeof uVal.peakRating === 'number' ? uVal.peakRating : prevRating;
+            const prevWins = uVal.wins || 0;
+            const prevLosses = uVal.losses || 0;
+            const prevDraws = uVal.draws || 0;
+            const prevTotal = uVal.totalGames || 0;
+            const prevStreak = uVal.currentStreak || 0;
+            const prevBestStreak = uVal.bestStreak || 0;
+
+            let delta = 0;
+            let newRating = prevRating;
+            let newPeak = prevPeak;
+            let newWins = prevWins;
+            let newLosses = prevLosses;
+            let newDraws = prevDraws;
+            let newTotal = prevTotal;
+            let newStreak = prevStreak;
+            let newBestStreak = prevBestStreak;
+
+            if (isRanked) {
+                delta = calculateEloDelta(prevRating, oppRating, score, prevTotal);
+                newRating = Math.max(0, prevRating + delta);
+                newPeak = Math.max(prevPeak, newRating);
+                newTotal = prevTotal + 1;
+
+                if (result === 'win') {
+                    newWins = prevWins + 1;
+                    newStreak = prevStreak >= 0 ? prevStreak + 1 : 1;
+                    newBestStreak = Math.max(prevBestStreak, newStreak);
+                } else if (result === 'loss') {
+                    newLosses = prevLosses + 1;
+                    newStreak = 0;
+                } else {
+                    newDraws = prevDraws + 1;
+                    newStreak = 0;
+                }
+
+                const histList = Array.isArray(uVal.matchHistory)
+                    ? uVal.matchHistory
+                    : (uVal.matchHistory && typeof uVal.matchHistory === 'object' ? Object.values(uVal.matchHistory) : []);
+
+                histList.push({
+                    result: result,
+                    opponentName: oppName,
+                    opponentRank: oppRank,
+                    ratingDelta: delta,
+                    newRating: newRating,
+                    reason: roomData.endReason || 'game',
+                    timestamp: Date.now()
+                });
+
+                await uRef.update({
+                    rating: newRating,
+                    peakRating: newPeak,
+                    wins: newWins,
+                    losses: newLosses,
+                    draws: newDraws,
+                    totalGames: newTotal,
+                    currentStreak: newStreak,
+                    bestStreak: newBestStreak,
+                    matchHistory: histList.slice(-30),
+                    updatedAt: Date.now()
+                });
+            }
+
+            myDisplayedRatingDelta = isRanked ? delta : 0;
+            await rRef.child('settled').set(true);
+            if (latestRoomData) updateGameStatusUI({ ...latestRoomData, status: 'finished', winner, endReason: roomData.endReason });
+        }
+
+        // =========================================================================
+        // 12. Chess Clock & Timeout Detection
         // =========================================================================
         function startClockTicker() {
             if (clockInterval) clearInterval(clockInterval);
@@ -1462,9 +2252,9 @@
             styleSingleClock(topClockEl, topMs, isPlaying && latestRoomData.turn === topColor);
             styleSingleClock(bottomClockEl, bottomMs, isPlaying && latestRoomData.turn === bottomColor);
 
-            if (isPlaying && !timeoutReported && (myRole === 'w' || myRole === 'b')) {
-                if (times.w <= 0) reportTimeout('b');
-                else if (times.b <= 0) reportTimeout('w');
+            if (isPlaying && !settlementInFlight && !latestRoomData.settled && (myRole === 'w' || myRole === 'b')) {
+                if (times.w <= 0) finalizeMatchOutcome('b', 'timeout', latestRoomData);
+                else if (times.b <= 0) finalizeMatchOutcome('w', 'timeout', latestRoomData);
             }
         }
 
@@ -1481,36 +2271,39 @@
             }
         }
 
-        async function reportTimeout(winnerColor) {
-            if (timeoutReported || !currentRoomId) return;
-            timeoutReported = true;
-            try {
-                await db.ref('chess_rooms/' + currentRoomId).update({
-                    status: 'finished',
-                    winner: winnerColor,
-                    endReason: 'timeout',
-                    whiteTimeMs: winnerColor === 'b' ? 0 : latestRoomData.whiteTimeMs,
-                    blackTimeMs: winnerColor === 'w' ? 0 : latestRoomData.blackTimeMs
-                });
-            } catch (e) {
-                timeoutReported = false;
-            }
-        }
-
         // =========================================================================
-        // 11. Player Bars & Status UI
+        // 13. Player Bars & Status UI
         // =========================================================================
         function updatePlayerBars(data) {
             const topColor = boardOrientation === 'w' ? 'b' : 'w';
             const bottomColor = boardOrientation;
+            const isRanked = data.mode === 'ranked';
 
-            document.getElementById('top-player-name').textContent = topColor === 'w'
-                ? (data.whiteName || t('waitingPlayer'))
-                : (data.blackName || t('waitingPlayer'));
+            const topName = topColor === 'w' ? (data.whiteName || t('waitingPlayer')) : (data.blackName || t('waitingPlayer'));
+            const topFlag = getCountryInfo(topColor === 'w' ? data.whiteCountry : data.blackCountry).flag;
+            const topAvatar = (topColor === 'w' ? data.whiteAvatar : data.blackAvatar) || createDefaultAvatarDataUrl(topName);
+            const topRank = isRanked
+                ? (topColor === 'w' ? (data.whiteRank ? `${data.whiteRank} (${data.whiteRating})` : '') : (data.blackRank ? `${data.blackRank} (${data.blackRating})` : ''))
+                : '';
 
-            document.getElementById('bottom-player-name').textContent = bottomColor === 'w'
-                ? (data.whiteName || t('youDefault'))
-                : (data.blackName || t('youDefault'));
+            const botName = bottomColor === 'w' ? (data.whiteName || t('youDefault')) : (data.blackName || t('youDefault'));
+            const botFlag = getCountryInfo(bottomColor === 'w' ? data.whiteCountry : data.blackCountry).flag;
+            const botAvatar = (bottomColor === 'w' ? data.whiteAvatar : data.blackAvatar) || myProfile.avatar;
+            const botRank = isRanked
+                ? (bottomColor === 'w' ? (data.whiteRank ? `${data.whiteRank} (${data.whiteRating})` : '') : (data.blackRank ? `${data.blackRank} (${data.blackRating})` : ''))
+                : '';
+
+            document.getElementById('top-player-name').textContent = topName;
+            document.getElementById('top-player-flag').textContent = topFlag;
+            document.getElementById('top-player-avatar').src = topAvatar;
+            document.getElementById('top-player-rank').textContent = topRank;
+            document.getElementById('top-player-rank').classList.toggle('hidden', !topRank);
+
+            document.getElementById('bottom-player-name').textContent = botName;
+            document.getElementById('bottom-player-flag').textContent = botFlag;
+            document.getElementById('bottom-player-avatar').src = botAvatar;
+            document.getElementById('bottom-player-rank').textContent = botRank;
+            document.getElementById('bottom-player-rank').classList.toggle('hidden', !botRank);
 
             const topBadge = document.getElementById('top-player-badge');
             topBadge.textContent = topColor === 'w' ? t('whiteBadge') : t('blackBadge');
@@ -1530,6 +2323,7 @@
             const modal = document.getElementById('game-over-modal');
             const titleEl = document.getElementById('game-over-title');
             const descEl = document.getElementById('game-over-desc');
+            const deltaEl = document.getElementById('game-over-rating-delta');
             const iconEl = document.getElementById('game-over-icon');
 
             if (data.status === 'waiting') {
@@ -1543,12 +2337,13 @@
                 modal.classList.remove('hidden');
                 let title = "";
                 let desc = "";
+                const reason = data.endReason;
 
                 if (data.winner === 'draw') {
                     title = t('drawTitle');
-                    if (data.endReason === 'stalemate') desc = t('drawStalemate');
-                    else if (data.endReason === 'insufficient') desc = t('drawInsufficient');
-                    else if (data.endReason === 'threefold') desc = t('drawThreefold');
+                    if (reason === 'stalemate') desc = t('drawStalemate');
+                    else if (reason === 'insufficient') desc = t('drawInsufficient');
+                    else if (reason === 'threefold') desc = t('drawThreefold');
                     else desc = t('drawRule');
 
                     iconEl.innerHTML = `<i class="fa-solid fa-handshake"></i>`;
@@ -1558,17 +2353,19 @@
                     desc = data.winner === 'w' ? t('descWhiteWins') : t('descBlackWins');
 
                     if (myRole === 'spectator') {
-                        if (data.endReason === 'checkmate') title = t('specWinCheckmate', { winner: winnerLabel });
-                        else if (data.endReason === 'resign') title = t('specWinResign', { winner: winnerLabel });
-                        else title = t('specWinTimeout', { winner: winnerLabel });
+                        if (reason === 'checkmate') title = t('specWinCheckmate', { winner: winnerLabel });
+                        else if (reason === 'resign') title = t('specWinResign', { winner: winnerLabel });
+                        else if (reason === 'timeout') title = t('specWinTimeout', { winner: winnerLabel });
+                        else title = t('specWinDisconnect', { winner: winnerLabel });
 
                         iconEl.innerHTML = `<i class="fa-solid fa-trophy"></i>`;
                         iconEl.className = "w-14 h-14 mx-auto rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-3xl mb-3";
                     } else {
                         const won = data.winner === myRole;
-                        if (data.endReason === 'checkmate') title = won ? t('winCheckmate') : t('loseCheckmate');
-                        else if (data.endReason === 'resign') title = won ? t('winResign') : t('loseResign');
-                        else title = won ? t('winTimeout') : t('loseTimeout');
+                        if (reason === 'checkmate') title = won ? t('winCheckmate') : t('loseCheckmate');
+                        else if (reason === 'resign') title = won ? t('winResign') : t('loseResign');
+                        else if (reason === 'timeout') title = won ? t('winTimeout') : t('loseTimeout');
+                        else title = won ? t('winDisconnect') : t('loseDisconnect');
 
                         iconEl.innerHTML = won ? `<i class="fa-solid fa-trophy"></i>` : `<i class="fa-solid fa-chess-king"></i>`;
                         iconEl.className = won
@@ -1577,9 +2374,17 @@
                     }
                 }
 
+                if (data.mode === 'ranked' && (myRole === 'w' || myRole === 'b') && typeof myDisplayedRatingDelta === 'number') {
+                    const sign = myDisplayedRatingDelta >= 0 ? '+' : '';
+                    deltaEl.textContent = `${t('ratingLabel')}: ${sign}${myDisplayedRatingDelta} (→ ${myProfile.rating})`;
+                    deltaEl.className = `text-xs font-mono font-bold mb-4 ${myDisplayedRatingDelta >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+                } else {
+                    deltaEl.textContent = "";
+                }
+
                 titleEl.textContent = title;
                 descEl.textContent = desc;
-                statusText.textContent = `${title} - ${desc}`;
+                statusText.textContent = title;
                 statusText.className = "text-xs sm:text-sm font-bold text-amber-400";
                 return;
             }
@@ -1611,7 +2416,7 @@
         }
 
         // =========================================================================
-        // 12. Chessboard Rendering & Legal Moves
+        // 14. Chessboard Rendering & Legal Moves
         // =========================================================================
         function renderBoard(lastMove = null) {
             const boardEl = document.getElementById('chess-board');
@@ -1803,7 +2608,7 @@
         }
 
         // =========================================================================
-        // 13. Captured Pieces, Material & Move History
+        // 15. Captured Pieces, Material & Move History
         // =========================================================================
         function updateCapturedPiecesAndMaterial() {
             const history = chess.history({ verbose: true });
@@ -1872,7 +2677,7 @@
         }
 
         // =========================================================================
-        // 14. Chat & Emoji Reactions
+        // 16. Chat & Emoji Reactions
         // =========================================================================
         document.getElementById('chat-form').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -1882,9 +2687,9 @@
             if (!text || !currentRoomId || !chatRefActive) return;
 
             input.value = '';
-            const customName = document.getElementById('player-name').value.trim();
+            const customName = document.getElementById('player-name').value.trim() || myProfile.displayName;
             const senderName = myRole === 'spectator'
-                ? `${customName || t('spectatorRole')} (${t('spectatorRole')})`
+                ? `${customName} (${t('spectatorRole')})`
                 : document.getElementById('bottom-player-name').textContent;
 
             try {
@@ -1949,7 +2754,7 @@
         }
 
         // =========================================================================
-        // 15. Room Controls (Flip, Resign, Rematch, Leave)
+        // 17. Room Controls (Flip, Resign, Rematch, Leave)
         // =========================================================================
         document.getElementById('copy-room-btn').addEventListener('click', () => copyTextToClipboard(currentRoomId));
         document.getElementById('overlay-copy-btn').addEventListener('click', () => copyTextToClipboard(currentRoomId));
@@ -1971,15 +2776,8 @@
             if (!latestRoomData || latestRoomData.status !== 'playing') return;
 
             showCustomConfirm(t('confirmResignTitle'), t('confirmResignMsg'), async () => {
-                try {
-                    await db.ref('chess_rooms/' + currentRoomId).update({
-                        status: 'finished',
-                        winner: myRole === 'w' ? 'b' : 'w',
-                        endReason: 'resign'
-                    });
-                } catch (err) {
-                    console.error("Resign error:", err);
-                }
+                const winner = myRole === 'w' ? 'b' : 'w';
+                await finalizeMatchOutcome(winner, 'resign', latestRoomData);
             });
         });
 
@@ -1988,20 +2786,33 @@
             if (myRole !== 'w' && myRole !== 'b') return;
             const freshChess = new Chess();
             const initMs = latestRoomData ? (latestRoomData.initialTimeMs || 0) : 300000;
+            const myRankInfo = getRankFromRating(myProfile.rating);
+            const updates = {
+                fen: freshChess.fen(),
+                pgn: "",
+                turn: 'w',
+                inCheck: false,
+                whiteTimeMs: initMs,
+                blackTimeMs: initMs,
+                lastMoveTimestamp: Date.now(),
+                status: 'playing',
+                winner: null,
+                endReason: null,
+                settled: false,
+                settledWhite: false,
+                settledBlack: false,
+                lastMove: null
+            };
+            if (myRole === 'w') {
+                updates.whiteRating = myRankInfo.rating;
+                updates.whiteRank = myRankInfo.label;
+            } else if (myRole === 'b') {
+                updates.blackRating = myRankInfo.rating;
+                updates.blackRank = myRankInfo.label;
+            }
+
             try {
-                await db.ref('chess_rooms/' + currentRoomId).update({
-                    fen: freshChess.fen(),
-                    pgn: "",
-                    turn: 'w',
-                    inCheck: false,
-                    whiteTimeMs: initMs,
-                    blackTimeMs: initMs,
-                    lastMoveTimestamp: Date.now(),
-                    status: 'playing',
-                    winner: null,
-                    endReason: null,
-                    lastMove: null
-                });
+                await db.ref('chess_rooms/' + currentRoomId).update(updates);
                 showToast(t('toastResetDone'), "success");
             } catch (err) {
                 console.error("Rematch error:", err);
@@ -2018,15 +2829,18 @@
         });
 
         async function leaveRoom() {
-            if (currentRoomId && db) {
+            if (currentRoomId && db && latestRoomData) {
                 try {
                     if (myRole === 'spectator') {
                         const specRef = db.ref(`chess_rooms/${currentRoomId}/spectators/${currentUserId}`);
                         await specRef.onDisconnect().cancel();
                         await specRef.remove();
-                    } else if ((myRole === 'w' || myRole === 'b') && latestRoomData && latestRoomData.status === 'waiting') {
+                    } else if ((myRole === 'w' || myRole === 'b') && latestRoomData.status === 'playing' && latestRoomData.whiteId && latestRoomData.blackId && !latestRoomData.settled) {
+                        const winner = myRole === 'w' ? 'b' : 'w';
+                        await finalizeMatchOutcome(winner, 'disconnect', latestRoomData);
+                    } else if ((myRole === 'w' || myRole === 'b') && latestRoomData.status === 'waiting') {
                         const rRef = db.ref('chess_rooms/' + currentRoomId);
-                        await rRef.onDisconnect().cancel();
+                        await rRef.child('presence/' + currentUserId).onDisconnect().cancel();
                         await rRef.remove();
                     }
                 } catch (e) {}
@@ -2053,6 +2867,7 @@
             latestRoomData = null;
             selectedSquare = null;
             legalMovesForSelected = [];
+            myDisplayedRatingDelta = null;
             chess.reset();
 
             document.getElementById('game-screen').classList.add('hidden');
@@ -2063,6 +2878,7 @@
 
         // Start app with English default
         window.addEventListener('DOMContentLoaded', () => {
+            populateCountrySelects();
             applyLanguage('en');
             initFirebase();
         });
